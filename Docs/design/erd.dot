@@ -1,0 +1,287 @@
+digraph HarvestLink_PhaseIV_ERD {
+  graph [
+    rankdir=LR,
+    splines=true,
+    overlap=false,
+    compound=true,
+    newrank=true,
+    nodesep=0.42,
+    ranksep=1.0,
+    pad=0.35,
+    margin=0.12,
+    bgcolor="white",
+    fontname="Arial",
+    fontsize=20,
+    labelloc="t",
+    label="HARVESTLINK RWANDA — PHASE IV PHYSICAL ENTITY RELATIONSHIP DIAGRAM\nOracle 21c XE | 22 tables | 33 foreign-key relationships
+Legend: PK = Primary Key; FK = Foreign Key; UQ = Unique; CK = Check | Tee = one; open circle + tee = zero/one; open circle + crow foot = zero/many
+Each relationship label shows the FK name, Oracle delete rule and min/max cardinality; no unresolved many-to-many relationship remains"
+  ];
+  node [shape=plain, fontname="Arial", fontsize=9];
+  edge [
+    color="#4B5563",
+    fontcolor="#263445",
+    fontname="Arial",
+    fontsize=7.3,
+    penwidth=1.1,
+    dir=both,
+    arrowtail=tee,
+    arrowhead=odotcrow,
+    arrowsize=0.72,
+    labelfloat=false
+  ];
+
+  // Key: at the referenced parent end, tee = exactly one and odottee = zero or one.
+  // At the child end, odotcrow = zero or many children; odottee = zero or one child.
+  // Relationship labels show the FK name, Oracle delete action and min/max cardinality.
+
+  subgraph cluster_nisr {
+    label="NISR SURVEY / REFERENCE DATA — real survey observations";
+    color="#6B8DB5";
+    style="rounded";
+    penwidth=1.5;
+    fontname="Arial";
+    fontsize=13;
+    bgcolor="#F7FAFE";
+
+    PROVINCE [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#55779F" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DCE8F5"><B>PROVINCE</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: province_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: province_name</TD></TR>
+      </TABLE>>];
+
+    DISTRICT [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#55779F" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DCE8F5"><B>DISTRICT</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: district_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: province_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: province_id + source_district_label</TD></TR>
+      </TABLE>>];
+
+    SURVEY_SEGMENT [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#55779F" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DCE8F5"><B>SURVEY_SEGMENT</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: segment_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: district_id</TD></TR>
+      </TABLE>>];
+
+    SURVEY_FARMER [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#55779F" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DCE8F5"><B>SURVEY_FARMER</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: segment_id + farmer_local_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: segment_id</TD></TR>
+      </TABLE>>];
+
+    PLOT [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#55779F" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DCE8F5"><B>PLOT</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: segment_id + farmer_local_id + plot_no</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: segment_id + farmer_local_id</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: plot_area_sqm &gt;= 0</TD></TR>
+      </TABLE>>];
+
+    CROP_CATEGORY [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#55779F" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DCE8F5"><B>CROP_CATEGORY</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: category_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: category_name</TD></TR>
+      </TABLE>>];
+
+    CROP [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#55779F" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DCE8F5"><B>CROP</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: crop_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: category_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: source_crop_name</TD></TR>
+      </TABLE>>];
+
+    PLOT_CROP_OBSERVATION [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#55779F" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DCE8F5"><B>PLOT_CROP_OBSERVATION</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: source_observation_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: segment_id + farmer_local_id + plot_no</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: crop_id</TD></TR>
+      </TABLE>>];
+
+    PLOT_CROP_EXPLANATION [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#55779F" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DCE8F5"><B>PLOT_CROP_EXPLANATION</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: source_observation_id + sequence_no</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: source_observation_id</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: sequence_no IN (1, 2, 3)</TD></TR>
+      </TABLE>>];
+  }
+
+  subgraph cluster_ops {
+    label="HARVESTLINK COOPERATIVE OPERATIONS — future operational records / synthetic test data";
+    color="#6D9B7B";
+    style="rounded";
+    penwidth=1.5;
+    fontname="Arial";
+    fontsize=13;
+    bgcolor="#F7FCF8";
+
+    COOPERATIVE [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>COOPERATIVE</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: cooperative_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: cooperative_code</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: status IN (ACTIVE, INACTIVE)</TD></TR>
+      </TABLE>>];
+
+    COOPERATIVE_MEMBER [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>COOPERATIVE_MEMBER</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: member_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: cooperative_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: cooperative_id + member_code</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: status IN (ACTIVE, INACTIVE)</TD></TR>
+      </TABLE>>];
+
+    SYSTEM_USER [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>SYSTEM_USER</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: user_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: cooperative_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ index: UPPER(username)</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: role; is_active</TD></TR>
+      </TABLE>>];
+
+    COOP_CROP [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>COOP_CROP</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: coop_crop_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: cooperative_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: cooperative_id + crop_name</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: is_active IN (Y, N)</TD></TR>
+      </TABLE>>];
+
+    STORAGE_LOCATION [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>STORAGE_LOCATION</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: location_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: cooperative_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: cooperative_id + location_code</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: is_active; location_type</TD></TR>
+      </TABLE>>];
+
+    PRODUCE_RECEIPT [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>PRODUCE_RECEIPT</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: receipt_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: cooperative_id, member_id, received_by_user_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: cooperative_id + receipt_number</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: receipt_status</TD></TR>
+      </TABLE>>];
+
+    RECEIPT_DETAIL [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>RECEIPT_DETAIL</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: receipt_detail_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: receipt_id, coop_crop_id</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: accepted_quantity &gt; 0</TD></TR>
+      </TABLE>>];
+
+    STOCK_MOVEMENT [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>STOCK_MOVEMENT</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: movement_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: coop_crop_id, from_location_id (optional), to_location_id (optional)</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: recorded_by_user_id, receipt_detail_id (optional)</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: movement_type; quantity; source/destination rules</TD></TR>
+      </TABLE>>];
+
+    PHYSICAL_STOCK_COUNT [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>PHYSICAL_STOCK_COUNT</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: count_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: cooperative_id, created_by_user_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: reviewed_by_user_id (optional)</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: cooperative_id + count_number</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: count_status</TD></TR>
+      </TABLE>>];
+
+    COUNT_DETAIL [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>COUNT_DETAIL</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: count_detail_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: count_id, location_id, coop_crop_id</TD></TR>
+        <TR><TD ALIGN="LEFT">UQ: count_id + location_id + coop_crop_id</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: counted_quantity &gt;= 0</TD></TR>
+      </TABLE>>];
+
+    STOCK_RECONCILIATION [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>STOCK_RECONCILIATION</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: reconciliation_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK/UQ: count_detail_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: reviewed_by_user_id (optional)</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: book_quantity_snapshot; discrepancy_status</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: investigation_status; loss_confirmed</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: reviewed_by_user_id + reviewed_at paired</TD></TR>
+      </TABLE>>];
+
+    LOSS_RECORD [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>LOSS_RECORD</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: loss_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: reconciliation_id, confirmed_by_user_id</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: loss_quantity &gt; 0</TD></TR>
+      </TABLE>>];
+
+    AUDIT_LOG [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#5C8C6A" BGCOLOR="#FFFFFF">
+        <TR><TD BGCOLOR="#DDEFE1"><B>AUDIT_LOG</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK: audit_id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK: user_id</TD></TR>
+        <TR><TD ALIGN="LEFT">CK: event_type</TD></TR>
+      </TABLE>>];
+  }
+
+  // ---------------- NISR relationships ----------------
+  PROVINCE -> DISTRICT [label="fk_district_province\nNO ACTION\nProvince 1; District 0..*"];
+  DISTRICT -> SURVEY_SEGMENT [label="fk_survey_segment_district\nNO ACTION\nDistrict 1; Segment 0..*"];
+  SURVEY_SEGMENT -> SURVEY_FARMER [label="fk_survey_farmer_survey_segment\nNO ACTION\nSegment 1; Farmer 0..*"];
+  SURVEY_FARMER -> PLOT [label="fk_plot_survey_farmer\nNO ACTION\nFarmer 1; Plot 0..*"];
+  PLOT -> PLOT_CROP_OBSERVATION [label="fk_plot_crop_observation_plot\nNO ACTION\nPlot 1; Observation 0..*"];
+  CROP_CATEGORY -> CROP [label="fk_crop_category\nNO ACTION\nCategory 1; Crop 0..*"];
+  CROP -> PLOT_CROP_OBSERVATION [label="fk_plot_crop_observation_crop\nNO ACTION\nCrop 1; Observation 0..*"];
+  PLOT_CROP_OBSERVATION -> PLOT_CROP_EXPLANATION [label="fk_plot_crop_explanation_observation\nON DELETE CASCADE\nObservation 1; Explanation 0..3"];
+
+  // ---------------- Cooperative operational relationships ----------------
+  COOPERATIVE -> COOPERATIVE_MEMBER [label="fk_cooperative_member_cooperative\nNO ACTION\nCooperative 1; Member 0..*"];
+  COOPERATIVE -> SYSTEM_USER [label="fk_system_user_cooperative\nNO ACTION\nCooperative 1; User 0..*"];
+  COOPERATIVE -> COOP_CROP [label="fk_coop_crop_cooperative\nNO ACTION\nCooperative 1; Crop 0..*"];
+  COOPERATIVE -> STORAGE_LOCATION [label="fk_storage_location_cooperative\nNO ACTION\nCooperative 1; Location 0..*"];
+  COOPERATIVE -> PRODUCE_RECEIPT [label="fk_produce_receipt_cooperative\nNO ACTION\nCooperative 1; Receipt 0..*"];
+  COOPERATIVE -> PHYSICAL_STOCK_COUNT [label="fk_physical_stock_count_cooperative\nNO ACTION\nCooperative 1; Count 0..*"];
+
+  COOPERATIVE_MEMBER -> PRODUCE_RECEIPT [label="fk_produce_receipt_cooperative_member\nNO ACTION\nMember 1; Receipt 0..*"];
+  SYSTEM_USER -> PRODUCE_RECEIPT [label="fk_produce_receipt_system_user\nNO ACTION\nReceiver 1; Receipt 0..*"];
+
+  PRODUCE_RECEIPT -> RECEIPT_DETAIL [label="fk_receipt_detail_produce_receipt\nON DELETE CASCADE\nReceipt 1; Detail 0..*"];
+  COOP_CROP -> RECEIPT_DETAIL [label="fk_receipt_detail_coop_crop\nNO ACTION\nCrop 1; Detail 0..*"];
+
+  COOP_CROP -> STOCK_MOVEMENT [label="fk_stock_movement_coop_crop\nNO ACTION\nCrop 1; Movement 0..*"];
+  SYSTEM_USER -> STOCK_MOVEMENT [label="fk_stock_movement_recorded_by_user\nNO ACTION\nUser 1; Movement 0..*"];
+
+  SYSTEM_USER -> PHYSICAL_STOCK_COUNT [label="fk_physical_stock_count_created_by_user\nNO ACTION\nCreator 1; Count 0..*"];
+  PHYSICAL_STOCK_COUNT -> COUNT_DETAIL [label="fk_count_detail_physical_stock_count\nON DELETE CASCADE\nCount 1; Detail 0..*"];
+  STORAGE_LOCATION -> COUNT_DETAIL [label="fk_count_detail_storage_location\nNO ACTION\nLocation 1; Detail 0..*"];
+  COOP_CROP -> COUNT_DETAIL [label="fk_count_detail_coop_crop\nNO ACTION\nCrop 1; Detail 0..*"];
+
+  COUNT_DETAIL -> STOCK_RECONCILIATION [label="fk_stock_reconciliation_count_detail\nNO ACTION\nCount detail 1; Reconciliation 0..1", arrowhead=odottee];
+  STOCK_RECONCILIATION -> LOSS_RECORD [label="fk_loss_record_stock_reconciliation\nNO ACTION\nReconciliation 1; Loss 0..*"];
+  SYSTEM_USER -> LOSS_RECORD [label="fk_loss_record_confirmed_by_user\nNO ACTION\nUser 1; Loss 0..*"];
+  SYSTEM_USER -> AUDIT_LOG [label="fk_audit_log_system_user\nNO ACTION\nUser 1; Audit event 0..*"];
+
+  // Optional foreign-key roles: child row may have zero or one parent.
+  // These edges use an optional-one marker at the referenced parent end.
+  edge [arrowtail=odottee, arrowhead=odotcrow];
+  STORAGE_LOCATION -> STOCK_MOVEMENT [label="fk_stock_movement_from_location\nNO ACTION\nPer movement: source location 0..1; per location: movements 0..*"];
+  STORAGE_LOCATION -> STOCK_MOVEMENT [label="fk_stock_movement_to_location\nNO ACTION\nPer movement: destination location 0..1; per location: movements 0..*"];
+  RECEIPT_DETAIL -> STOCK_MOVEMENT [label="fk_stock_movement_receipt_detail\nON DELETE SET NULL\nPer movement: receipt detail 0..1; per detail: movements 0..*"];
+  SYSTEM_USER -> PHYSICAL_STOCK_COUNT [label="fk_physical_stock_count_reviewed_by_user\nON DELETE SET NULL\nPer count: reviewer 0..1; per user: counts reviewed 0..*"];
+  SYSTEM_USER -> STOCK_RECONCILIATION [label="fk_stock_reconciliation_reviewed_by_user\nON DELETE SET NULL\nPer reconciliation: reviewer 0..1; per user: reconciliations reviewed 0..*"];
+}
