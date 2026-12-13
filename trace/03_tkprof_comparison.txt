@@ -1,0 +1,131 @@
+
+HARVESTLINK RWANDA
+PHASE VI — TKPROF PERFORMANCE COMPARISON
+
+Student: JABO Ghislain
+Student ID: 20252SEN163
+Group: I
+Project: HarvestLink Rwanda
+Database: I_20252SEN163_JABO_HARVEST_DB
+Oracle Version: 21c XE
+
+--------------------------------------------------
+1. OBJECTIVE
+--------------------------------------------------
+
+The objective was to trace two database transactions,
+format their trace files using TKPROF, and compare
+their SQL execution performance.
+
+--------------------------------------------------
+2. TRANSACTION 1
+--------------------------------------------------
+
+SQL:
+SELECT COUNT(*) AS total_receipts
+FROM JABO_ADMIN.PRODUCE_RECEIPT;
+
+Result: 10 records
+
+Index used:
+IDX_PRODUCE_RECEIPT_MEMBER_ID
+
+Execution plan:
+SORT AGGREGATE
+  -> INDEX FULL SCAN
+
+Main query:
+Parse: 1
+Execute: 1
+Fetch: 1
+CPU: 0.00 seconds
+Elapsed: 0.00 seconds
+Disk reads: 0
+Consistent reads: 1
+
+Row-source operation time: 48 microseconds.
+
+--------------------------------------------------
+3. TRANSACTION 2
+--------------------------------------------------
+
+SQL:
+SELECT COUNT(*) AS report_rows
+FROM JABO_ADMIN.VW_RECEIPT_DETAIL_REPORT;
+
+Result: 50 records
+
+Index used:
+IDX_RECEIPT_DETAIL_COOP_CROP_ID
+
+Execution plan:
+SORT AGGREGATE
+  -> INDEX FULL SCAN
+
+First execution:
+Parse: 1
+Execute: 1
+Fetch: 1
+CPU: 0.00 seconds
+Elapsed: 0.01 seconds
+Disk reads: 0
+Consistent reads: 1
+
+Row-source operation time: 104 microseconds.
+
+Second execution:
+Soft parse: Yes
+CPU: 0.00 seconds
+Elapsed: 0.00 seconds
+Row-source operation time: 29 microseconds.
+
+--------------------------------------------------
+4. COMPARISON AND ANALYSIS
+--------------------------------------------------
+
+Transaction 1 counted 10 produce receipts, while
+Transaction 2 counted 50 records from the detailed
+receipt report view.
+
+Both queries used index full scans and required
+no physical disk reads during the reported execution.
+
+Transaction 1's main query had a row-source operation
+time of approximately 48 microseconds.
+
+Transaction 2's first execution had a row-source
+operation time of approximately 104 microseconds.
+Its second execution took approximately 29
+microseconds at the row-source level.
+
+The second execution benefited from a soft parse,
+showing that Oracle reused cached SQL information.
+
+Transaction 2 also generated more recursive SQL
+activity because it involved a view and additional
+database processing.
+
+The two queries perform different workloads, so
+their execution times should not be treated as a
+strict performance comparison.
+
+--------------------------------------------------
+5. CONCLUSION
+--------------------------------------------------
+
+TKPROF successfully formatted both SQL trace files
+and provided information about parsing, execution,
+fetching, CPU usage, elapsed time, logical reads,
+and execution plans.
+
+The results demonstrate the usefulness of SQL
+Trace and TKPROF in identifying how Oracle executes
+queries and uses indexes.
+
+Both transactions completed successfully, and
+the trace reports provide evidence for the Phase VI
+performance tracing requirement.
+
+--------------------------------------------------
+END OF REPORT
+--------------------------------------------------
