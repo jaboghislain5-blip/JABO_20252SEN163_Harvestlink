@@ -9,7 +9,7 @@
 -- ============================================================
 
 CREATE PLUGGABLE DATABASE i_20252sen163_jabo_harvest_db
-    ADMIN USER jabo_admin IDENTIFIED BY "JABO"
+    ADMIN USER jabo_admin IDENTIFIED BY "my_pdb_admin_password"
     ROLES = (DBA)
     FILE_NAME_CONVERT = (
         'C:\APP\JABO\PRODUCT\21C\ORADATA\XE\PDBSEED\',
